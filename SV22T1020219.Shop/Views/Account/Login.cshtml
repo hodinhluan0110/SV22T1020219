@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-0 pt-5 text-center">
+                <i class="bi bi-person-circle display-1" style="color: var(--shop-primary);"></i>
+                <h3 class="fw-bold mt-3">Chào mừng trở lại!</h3>
+                <p class="text-muted">Đăng nhập để tiếp tục mua sắm</p>
+            </div>
+            <div class="card-body px-4 pb-5">
+                <form action="~/Account/Login" method="post">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email đăng nhập</label>
+                        <input type="email" name="username" value="@ViewBag.Username" class="form-control rounded-pill px-3 shadow-none border" autocomplete="email" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control rounded-pill px-3 shadow-none border" autocomplete="current-password" required>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger rounded-4 py-2 small mb-4 text-center fw-bold" style="background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7;">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            @Html.ValidationMessage("Error")
+                            @Html.ValidationSummary(true, "", new { @class = "mb-0 list-unstyled d-none" })
+                        </div>
+                    }
+                    
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success rounded-4 py-2 small mb-4 text-center fw-bold">
+                            <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm mb-3" style="background-color: var(--shop-primary); border:none;">
+                        ĐĂNG NHẬP
+                    </button>
+                    
+                    <div class="text-center small">
+                        Chưa có tài khoản? <a href="~/Account/Register" class="text-decoration-none fw-bold" style="color: var(--shop-primary);">Đăng ký ngay</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

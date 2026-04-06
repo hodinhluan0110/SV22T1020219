@@ -1,0 +1,128 @@
+﻿@model SV22T1020219.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Quản lý hồ sơ";
+}
+
+<div class="container py-5">
+    <div class="mb-4 text-center">
+        <i class="bi bi-person-circle display-4 text-primary opacity-75"></i>
+        <h3 class="fw-bold text-dark mt-2">Hồ sơ của bạn</h3>
+        <p class="text-muted">Quản lý thông tin cá nhân và bảo mật tài khoản</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-card-text me-2"></i>Cập nhật thông tin</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @if (TempData["ProfileSuccess"] != null)
+                    {
+                        <div class="alert alert-success py-2 small rounded-pill mb-4 text-center border-0 shadow-sm">
+                            <i class="bi bi-check-circle-fill me-1"></i> @TempData["ProfileSuccess"]
+                        </div>
+                    }
+                    @if (TempData["ProfileError"] != null)
+                    {
+                        <div class="alert alert-danger py-2 small rounded-pill mb-4 text-center border-0 shadow-sm">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["ProfileError"]
+                        </div>
+                    }
+
+                    <form action="~/Account/UpdateProfile" method="post" autocomplete="off">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Địa chỉ Email (Tài khoản đăng nhập)</label>
+                            <input type="email" class="form-control rounded-pill px-3 bg-light border-0" value="@Model?.Email" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="CustomerName" class="form-control rounded-pill px-3 border" value="@Model?.CustomerName" required>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" name="Phone" class="form-control rounded-pill px-3 border" value="@Model?.Phone" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                                <select name="Province" class="form-select rounded-pill px-3 border" required>
+                                    <option value="">-- Chọn Tỉnh/Thành --</option>
+                                    @{
+                                        var provinces = ViewBag.Provinces as IEnumerable<SV22T1020219.Models.DataDictionary.Province>;
+                                        if (provinces != null)
+                                        {
+                                            foreach (var p in provinces)
+                                            {
+                                                if (Model?.Province == p.ProvinceName)
+                                                {
+                                                    <option value="@p.ProvinceName" selected>@p.ProvinceName</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Địa chỉ liên hệ</label>
+                            <input type="text" name="Address" class="form-control rounded-pill px-3 border" value="@Model?.Address">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm" style="background-color: var(--shop-primary); border: none;">
+                            LƯU THÔNG TIN
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-shield-lock me-2"></i>Đổi mật khẩu</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @if (TempData["PasswordError"] != null)
+                    {
+                        <div class="alert alert-danger py-2 small rounded-4 mb-4 border-0 shadow-sm text-center">
+                            <i class="bi bi-shield-x me-1"></i> @TempData["PasswordError"]
+                        </div>
+                    }
+
+                    <form action="~/Account/ChangePassword" method="post" autocomplete="off">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Mật khẩu hiện tại</label>
+                            <input type="password" name="oldPassword" class="form-control rounded-pill px-3 border" required placeholder="Nhập mật khẩu hiện tại của bạn" autocomplete="new-password">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Mật khẩu mới</label>
+                            <input type="password" name="newPassword" class="form-control rounded-pill px-3 border" required minlength="6" placeholder="Mật khẩu mới (Tối thiểu 6 ký tự)" autocomplete="new-password">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Xác nhận mật khẩu mới</label>
+                            <input type="password" name="confirmPassword" class="form-control rounded-pill px-3 border" required minlength="6" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold shadow-sm hover-lift mt-auto">
+                            ĐỔI MẬT KHẨU
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,119 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Newtonsoft.Json
+@using SV22T1020219.Shop.Models
+@using SV22T1020219.BusinessLayers
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    // 1. Logic tính giỏ hàng
+    int cartCount = 0;
+    var sessionCart = HttpContextAccessor.HttpContext?.Session.GetString("ShoppingCart");
+    if (!string.IsNullOrEmpty(sessionCart))
+    {
+        var cart = JsonConvert.DeserializeObject<List<CartItem>>(sessionCart);
+        cartCount = cart?.Sum(c => c.Quantity) ?? 0;
+    }
+
+    // 2. Lấy danh sách loại hàng
+    var categories = await CatalogDataService.ListCategoriesAsync(new SV22T1020219.Models.Common.PaginationSearchInput
+    {
+        Page = 1,
+        PageSize = 0,
+        SearchValue = ""
+    });
+}
+
+<header class="bg-white shadow-sm sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light py-3 border-bottom">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="~/">
+                <i class="bi bi-lightning-charge-fill fs-3 me-2" style="color: var(--shop-primary);"></i>
+                <span class="fw-bold fs-4">TECH<span style="color: var(--shop-primary);">SHOP</span></span>
+            </a>
+
+            <div class="dropdown category-dropdown ms-lg-4 d-none d-lg-block">
+                <button class="btn btn-dark rounded-pill px-4 py-2 d-flex align-items-center fw-bold" type="button">
+                    <i class="bi bi-list fs-5 me-2"></i> Danh mục sản phẩm
+                </button>
+                <ul class="dropdown-menu shadow-lg border-0 mt-2 py-3" style="min-width: 250px; border-radius: 15px;">
+                    <li><a class="dropdown-item py-2 px-4" href="~/">Tất cả sản phẩm</a></li>
+                    <li><hr class="dropdown-divider mx-3"></li>
+                    @foreach (var cat in categories.DataItems)
+                    {
+                        <li>
+                            <a class="dropdown-item py-2 px-4 d-flex justify-content-between align-items-center" href="~/?categoryId=@cat.CategoryID">
+                                @cat.CategoryName
+                                <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <form class="d-flex mx-auto mt-3 mt-lg-0 w-100" style="max-width: 400px;" action="~/" method="get">
+                    <input type="hidden" name="categoryId" value="@ViewBag.CategoryID" />
+                    <div class="input-group">
+                        <input type="text" name="searchValue" class="form-control border-end-0 rounded-start-pill ps-4 bg-light shadow-none"
+                               placeholder="Bạn tìm gì hôm nay?..." value="@ViewBag.SearchValue">
+                        <button class="btn btn-light border-start-0 rounded-end-pill pe-3 bg-light" type="submit">
+                            <i class="bi bi-search text-muted"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item dropdown d-lg-none w-100">
+                        <a class="nav-link dropdown-toggle fw-bold text-dark" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-list me-2"></i>Danh mục
+                        </a>
+                        <ul class="dropdown-menu border-0 shadow-sm">
+                            @foreach (var cat in categories.DataItems)
+                            {
+                                <li><a class="dropdown-item" href="~/?categoryId=@cat.CategoryID">@cat.CategoryName</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative p-2" href="~/Cart">
+                            <i class="bi bi-bag fs-4" style="color: var(--shop-primary);"></i>
+                            <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger @(cartCount > 0 ? "" : "d-none")">
+                                @cartCount
+                            </span>
+                        </a>
+                    </li>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle fw-bold d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4 me-2"></i>
+                                <span>@User.Identity.Name</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                <li><a class="dropdown-item py-2" href="~/Account/Profile">Hồ sơ cá nhân</a></li>
+                                <li><a class="dropdown-item py-2" href="~/Order/History">Đơn hàng của tôi</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2 text-danger" href="~/Account/Logout">Đăng xuất</a></li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-dark me-2" href="~/Account/Login">Đăng nhập</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary rounded-pill px-4 fw-bold" href="~/Account/Register"
+                               style="background-color: var(--shop-primary); border: none;">Đăng ký</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

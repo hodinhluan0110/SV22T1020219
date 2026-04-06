@@ -1,0 +1,85 @@
+﻿@model SV22T1020219.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-0 pt-5 text-center">
+                <i class="bi bi-person-plus-fill display-4" style="color: var(--shop-primary);"></i>
+                <h3 class="fw-bold mt-2">Tạo tài khoản mới</h3>
+            </div>
+            
+            <div class="card-body px-5 pb-5">
+                <form asp-action="Register" method="post" autocomplete="off">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" asp-for="CustomerName" class="form-control rounded-pill px-3 shadow-none border" placeholder="Họ và tên của bạn" required>
+                    </div>
+
+                    <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                                <input type="email" asp-for="Email"
+                                       class="form-control rounded-pill px-3 shadow-none border"
+                                       placeholder="ví dụ: user@domain.com"
+                                       required autocomplete="off"
+                                       pattern="^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.com$"
+                                       title="Email phải có dấu @@ và kết thúc bằng đuôi .com">
+                                </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Số điện thoại</label>
+                            <input type="tel" asp-for="Phone" class="form-control rounded-pill px-3 shadow-none border" placeholder="Số điện thoại của bạn" pattern="^(0|\+84)[3|5|7|8|9][0-9]{8}$" title="Vui lòng nhập đúng số điện thoại hợp lệ">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Địa chỉ liên hệ</label>
+                        <input type="text" asp-for="Address" class="form-control rounded-pill px-3 shadow-none border" placeholder="Địa chỉ chi tiết (Không bắt buộc)">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                        <select asp-for="Province" class="form-select rounded-pill px-3 shadow-none border" required>
+                            <option value="">-- Chọn Tỉnh/Thành --</option>
+                            @{
+                                var provinces = ViewBag.Provinces as IEnumerable<SV22T1020219.Models.DataDictionary.Province>;
+                                if (provinces != null)
+                                {
+                                    foreach (var p in provinces)
+                                    {
+                                        <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" name="password" class="form-control rounded-pill px-3 shadow-none border" required minlength="6" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" name="confirmPassword" class="form-control rounded-pill px-3 shadow-none border" required minlength="6" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger rounded-4 py-2 small mb-4">
+                            @Html.ValidationSummary(false, "", new { @class = "mb-0 list-unstyled" })
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm" style="background-color: var(--shop-primary); border:none;">
+                        ĐĂNG KÝ NGAY
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

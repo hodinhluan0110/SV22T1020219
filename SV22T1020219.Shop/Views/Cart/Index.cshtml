@@ -1,0 +1,207 @@
+﻿@model IEnumerable<SV22T1020219.Shop.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    decimal totalSum = 0;
+    // Khai báo đường dẫn gốc trỏ về thư mục chứa ảnh của project Admin
+    // Lưu ý: Cổng 5147 lấy từ ảnh giao diện Admin của bạn. Nếu Admin đổi cổng, bạn nhớ đổi lại số này.    
+    string adminImageBaseUrl = "http://localhost:5147/images/products/";
+}
+
+<div class="container py-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h3 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-cart3 me-2 text-primary"></i>Giỏ hàng của bạn
+        </h3>
+        <a href="~/" class="btn btn-outline-primary rounded-pill px-4 fw-bold small text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+
+    @if (TempData["DeleteSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4 border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["DeleteSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr class="text-muted small">
+                                    <th class="ps-4 py-3">Sản phẩm</th>
+                                    <th class="py-3 text-center">Số lượng</th>
+                                    <th class="py-3 text-end">Đơn giá</th>
+                                    <th class="py-3 text-end">Thành tiền</th>
+                                    <th class="py-3 text-center pe-4">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    var itemTotal = item.Quantity * item.SalePrice;
+                                    totalSum += itemTotal;
+                                    <tr>
+                                        <td class="ps-4 py-4">
+                                            <div class="d-flex align-items-center">
+                                                <img src="@(string.IsNullOrEmpty(item.Photo) ? "https://via.placeholder.com/80" : $"{adminImageBaseUrl}{item.Photo}")"
+                                                     class="rounded-3 shadow-sm me-3" width="70" height="70" style="object-fit: cover;">
+                                                <div>
+                                                    <h6 class="fw-bold mb-1 text-dark">@item.ProductName</h6>
+                                                    <span class="text-muted small">Mã SP: @item.ProductID</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center">
+                                                <div class="input-group input-group-sm border rounded-pill overflow-hidden flex-nowrap" style="width: 120px;">
+                                                    <a href="~/Cart/Decrease/@item.ProductID" class="btn btn-white border-0 px-2">
+                                                        <i class="bi bi-dash-lg"></i>
+                                                    </a>
+                                                    <span class="form-control border-0 text-center fw-bold bg-white px-0" style="cursor: default; line-height: 2;">
+                                                        @item.Quantity
+                                                    </span>
+                                                    <a href="~/Cart/Increase/@item.ProductID" class="btn btn-white border-0 px-2">
+                                                        <i class="bi bi-plus-lg"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end fw-bold text-muted">@item.SalePrice.ToString("N0") ₫</td>
+                                        <td class="text-end fw-bold text-danger px-3">@itemTotal.ToString("N0") ₫</td>
+                                        <td class="text-center pe-4">
+                                            <a href="~/Cart/Remove/@item.ProductID" class="btn btn-link text-danger p-0" onclick="confirmRemove(event, this.href)">
+                                                <i class="bi bi-trash3 fs-5"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white py-3 border-0">
+                        <a href="~/Cart/Clear" class="text-muted small text-decoration-none" onclick="confirmClear(event, this.href)">
+                            <i class="bi bi-x-circle me-1"></i> Xóa sạch giỏ hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                    <h5 class="fw-bold mb-4">Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Tạm tính:</span>
+                        <span class="fw-bold text-dark">@totalSum.ToString("N0") ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Phí giao hàng:</span>
+                        <span class="text-success fw-bold small">Miễn phí</span>
+                    </div>
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold text-dark">Tổng tiền:</span>
+                        <div class="text-end">
+                            <span class="fs-4 fw-bold text-danger">@totalSum.ToString("N0") ₫</span>
+                            <p class="text-muted small mb-0">(Đã bao gồm VAT)</p>
+                        </div>
+                    </div>
+
+                    <a href="~/Order/Checkout" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm"
+                           style="background-color: var(--shop-primary); border: none;">
+                        TIẾN HÀNH THANH TOÁN <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                    <div class="mt-4 p-3 bg-light rounded-4">
+                        <div class="d-flex align-items-center mb-2 small text-muted">
+                            <i class="bi bi-shield-check me-2 text-success"></i> Bảo mật thanh toán 100%
+                        </div>
+                        <div class="d-flex align-items-center small text-muted">
+                            <i class="bi bi-truck me-2 text-primary"></i> Giao hàng siêu tốc (2-4h)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+            <div class="py-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/11329/11329060.png" width="180" class="mb-4 opacity-50" alt="Empty Cart">
+                <h4 class="text-muted fw-bold">Ối! Giỏ hàng của bạn đang trống</h4>
+                <p class="text-muted mb-4">Hãy dạo quanh một vòng và chọn cho mình những món đồ ưng ý nhất nhé!</p>
+                <a href="~/" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow-sm text-decoration-none" style="background-color: var(--shop-primary); border: none;">
+                    QUAY LẠI MUA SẮM NGAY
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    /* CSS bổ trợ để đảm bảo nút bấm đẹp và không lỗi */
+    .btn-white { background-color: #fff; color: #6c757d; }
+    .btn-white:hover { background-color: #f8f9fa; color: var(--shop-primary); }
+    .input-group span { min-width: 40px; }
+    .table td { vertical-align: middle; }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // Hàm hiển thị popup khi xóa 1 sản phẩm
+        function confirmRemove(event, url) {
+            event.preventDefault(); // Chặn hành vi chuyển trang mặc định của thẻ <a>
+
+            Swal.fire({
+                title: 'Xóa sản phẩm?',
+                text: "Bạn có chắc chắn muốn bỏ sản phẩm này khỏi giỏ hàng?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33', // Màu đỏ
+                cancelButtonColor: '#6c757d', // Màu xám
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Giữ lại',
+                customClass: {
+                    popup: 'rounded-4 border-0 shadow'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Chuyển hướng tới URL xóa nếu bấm Đồng ý
+                    window.location.href = url;
+                }
+            });
+        }
+
+        // Hàm hiển thị popup khi xóa sạch giỏ hàng
+        function confirmClear(event, url) {
+            event.preventDefault(); // Chặn hành vi chuyển trang mặc định của thẻ <a>
+
+            Swal.fire({
+                title: 'Xóa sạch giỏ hàng?',
+                text: "Toàn bộ sản phẩm sẽ bị xóa khỏi giỏ. Bạn không thể hoàn tác!",
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Xóa tất cả',
+                cancelButtonText: 'Hủy',
+                customClass: {
+                    popup: 'rounded-4 border-0 shadow'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Chuyển hướng tới URL clear nếu bấm Đồng ý
+                    window.location.href = url;
+                }
+            });
+        }
+    </script>
+}

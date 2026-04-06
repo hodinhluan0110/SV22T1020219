@@ -1,0 +1,253 @@
+﻿@using SV22T1020219.Models.Sales
+@model SV22T1020219.Models.Sales.OrderViewInfo
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model?.OrderID;
+    var details = ViewBag.Details as IEnumerable<SV22T1020219.Models.Sales.OrderDetailViewInfo>;
+    string adminImageBaseUrl = "http://localhost:5147/images/products/";
+
+    int currentStep = Model?.Status switch
+    {
+        OrderStatusEnum.New => 1,
+        OrderStatusEnum.Accepted => 2,
+        OrderStatusEnum.Shipping => 3,
+        OrderStatusEnum.Completed => 4,
+        _ => 0
+    };
+
+    string badgeClass = Model?.Status switch
+    {
+        OrderStatusEnum.New => "bg-warning text-dark",
+        OrderStatusEnum.Accepted => "bg-primary text-white",
+        OrderStatusEnum.Shipping => "bg-info text-dark",
+        OrderStatusEnum.Completed => "bg-success text-white",
+        _ => "bg-danger text-white"
+    };
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container py-5">
+    <div class="mb-4 d-flex justify-content-between align-items-end">
+        <div>
+            <a href="~/Order/History" class="text-decoration-none text-muted mb-2 d-inline-block hover-lift">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại lịch sử
+            </a>
+            <h3 class="fw-bold text-dark mb-1">Chi tiết đơn hàng #@Model?.OrderID</h3>
+            <p class="text-muted mb-0">Ngày đặt: @Model?.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            @if (Model?.Status == OrderStatusEnum.New || Model?.Status == OrderStatusEnum.Accepted)
+            {
+                <form id="formCancelOrder" action="~/Order/Cancel/@Model.OrderID" method="post">
+                    <button type="button" onclick="confirmCancel()" class="btn btn-outline-danger rounded-pill px-4 fw-bold shadow-sm">
+                        Hủy đơn hàng
+                    </button>
+                </form>
+            }
+            else if (Model?.Status == OrderStatusEnum.Shipping)
+            {
+                <small class="text-muted"><i class="bi bi-telephone-outbound me-1"></i> Liên hệ CSKH để hỗ trợ hủy</small>
+            }
+
+            <span class="badge @badgeClass px-4 py-2 rounded-pill fs-6 d-flex align-items-center">
+                @Model?.Status.GetDescription()
+            </span>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Tiến trình xử lý đơn hàng</h5>
+
+        @if (Model?.Status == OrderStatusEnum.Cancelled || Model?.Status == OrderStatusEnum.Rejected)
+        {
+            <div class="alert alert-danger text-center mb-0 rounded-4 border-0 p-4">
+                <i class="bi bi-x-circle-fill display-4 d-block mb-3 text-danger opacity-75"></i>
+                <h5 class="fw-bold mb-2">@Model?.Status.GetDescription()</h5>
+                <p class="mb-0 text-muted">Rất tiếc, đơn hàng này đã bị hủy bỏ. Vui lòng liên hệ Hotline nếu bạn cần hỗ trợ thêm.</p>
+            </div>
+        }
+        else
+        {
+            <div class="position-relative mx-3 my-4">
+                <div class="position-absolute top-50 start-0 w-100 translate-middle-y bg-light rounded-pill" style="height: 6px; z-index: 0;"></div>
+                <div class="position-absolute top-50 start-0 translate-middle-y bg-success rounded-pill transition-all" style="height: 6px; z-index: 0; width: @((currentStep - 1) * 33.33)%;"></div>
+
+                <div class="d-flex justify-content-between position-relative" style="z-index: 1;">
+                    <div class="text-center" style="width: 120px;">
+                        <div class="bg-@(currentStep >= 1 ? "success" : "light") text-@(currentStep >= 1 ? "white" : "muted") rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm mb-2" style="width: 45px; height: 45px;">
+                            <i class="bi bi-receipt fs-5"></i>
+                        </div>
+                        <small class="fw-bold d-block @(currentStep >= 1 ? "text-dark" : "text-muted")">Đơn mới</small>
+                        <small class="text-muted d-block mt-1" style="font-size:0.75rem">@Model?.OrderTime.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+
+                    <div class="text-center" style="width: 120px;">
+                        <div class="bg-@(currentStep >= 2 ? "success" : "light") text-@(currentStep >= 2 ? "white" : "muted") rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm mb-2" style="width: 45px; height: 45px;">
+                            <i class="bi bi-box-seam fs-5"></i>
+                        </div>
+                        <small class="fw-bold d-block @(currentStep >= 2 ? "text-dark" : "text-muted")">Đã duyệt</small>
+                        @if (currentStep >= 2)
+                        {
+                            if (!string.IsNullOrEmpty(Model?.EmployeeName))
+                            {
+                                <small class="text-muted d-block" style="font-size:0.7rem">(@Model.EmployeeName)</small>
+                            }
+                            if (Model?.AcceptTime != null)
+                            {
+
+                                <small class="text-muted d-block mt-1" style="font-size:0.75rem">@Model.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                            }
+                        }
+                    </div>
+
+                    <div class="text-center" style="width: 120px;">
+                        <div class="bg-@(currentStep >= 3 ? "success" : "light") text-@(currentStep >= 3 ? "white" : "muted") rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm mb-2" style="width: 45px; height: 45px;">
+                            <i class="bi bi-truck fs-5"></i>
+                        </div>
+                        <small class="fw-bold d-block @(currentStep >= 3 ? "text-dark" : "text-muted")">Đang giao</small>
+                        @if (currentStep >= 3)
+                        {
+                            if (!string.IsNullOrEmpty(Model?.ShipperName))
+                            {
+                                <small class="text-muted d-block" style="font-size:0.7rem">(@Model.ShipperName)</small>
+                            }
+                            if (Model?.ShippedTime != null)
+                            {
+
+                                <small class="text-muted d-block mt-1" style="font-size:0.75rem">@Model.ShippedTime.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                            }
+                        }
+                    </div>
+
+                    <div class="text-center" style="width: 120px;">
+                        <div class="bg-@(currentStep >= 4 ? "success" : "light") text-@(currentStep >= 4 ? "white" : "muted") rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm mb-2" style="width: 45px; height: 45px;">
+                            <i class="bi bi-house-check fs-5"></i>
+                        </div>
+                        <small class="fw-bold d-block @(currentStep >= 4 ? "text-dark" : "text-muted")">Hoàn tất</small>
+                        @if (currentStep >= 4 && Model?.FinishedTime != null)
+                        {
+                            <small class="text-muted d-block mt-1" style="font-size:0.75rem">@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-cart-check me-2"></i>Sản phẩm đã mua</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle border-0 mb-0">
+                        <thead class="text-muted small bg-light">
+                            <tr>
+                                <th class="ps-3 py-3 rounded-start">Sản phẩm</th>
+                                <th class="text-center py-3">Số lượng</th>
+                                <th class="text-end py-3">Đơn giá</th>
+                                <th class="text-end pe-3 py-3 rounded-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (details != null)
+                            {
+                                foreach (var item in details)
+                                {
+                                    <tr>
+                                        <td class="py-3 ps-3">
+                                            <div class="d-flex align-items-center">
+                                                <img src="@(string.IsNullOrEmpty(item.Photo) ? "https://via.placeholder.com/50" : $"{adminImageBaseUrl}{item.Photo}")"
+                                                     class="rounded-3 shadow-sm me-3 border" width="60" height="60" style="object-fit: cover;">
+                                                <div>
+                                                    <span class="fw-bold d-block text-dark">@item.ProductName</span>
+                                                    <small class="text-muted">ĐVT: @item.Unit</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center fw-bold text-muted">@item.Quantity</td>
+                                        <td class="text-end text-muted">@item.SalePrice.ToString("N0")₫</td>
+                                        <td class="text-end pe-3 fw-bold text-danger">@item.TotalPrice.ToString("N0")₫</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-geo-alt me-2"></i>Giao hàng đến</h5>
+                @{
+                    var addressParts = Model?.DeliveryAddress?.Split('|');
+                    if (addressParts != null)
+                    {
+                        foreach (var part in addressParts)
+                        {
+                            <p class="mb-2 text-muted">@part.Trim()</p>
+                        }
+                    }
+                }
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-wallet2 me-2"></i>Thanh toán</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tổng tiền hàng</span>
+                    <span class="fw-bold">@Model?.TotalMoney.ToString("N0")₫</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                    <span class="text-muted">Phí vận chuyển</span>
+                    <span class="fw-bold text-success">Miễn phí</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-6 fw-bold text-dark">Tổng cộng</span>
+                    <span class="fs-4 fw-bold text-danger">@Model?.TotalMoney.ToString("N0")₫</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. Hàm xác nhận hủy đơn bằng SweetAlert2
+        function confirmCancel() {
+        Swal.fire({
+        title: 'Xác nhận hủy đơn?',
+        text: "Bạn chắc chắn muốn hủy đơn hàng #@Model?.OrderID?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33', // Màu đỏ cho nút hủy
+        cancelButtonColor: '#6e7881',
+        confirmButtonText: 'Đúng, tôi muốn hủy!',
+        cancelButtonText: 'Quay lại',
+        customClass: {
+        popup: 'rounded-4 border-0 shadow'
+        }
+        }).then((result) => {
+        if (result.isConfirmed) {
+        document.getElementById('formCancelOrder').submit();
+        }
+        })
+        }
+
+        // 2. Tự động hiển thị thông báo từ TempData nếu có
+        document.addEventListener("DOMContentLoaded", function() {
+        var msg = "@Html.Raw(TempData["Message"])";
+        if (msg) {
+        Swal.fire({
+        title: 'Thông báo',
+        text: msg,
+        icon: msg.includes("thành công") ? 'success' : 'info',
+        confirmButtonColor: '#6f42c1', // Màu tím TechShop
+        customClass: {
+        popup: 'rounded-4 border-0 shadow'
+        }
+        });
+        }
+        });
+    </script>
+}

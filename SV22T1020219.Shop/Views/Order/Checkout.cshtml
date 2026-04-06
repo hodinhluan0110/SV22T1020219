@@ -1,0 +1,141 @@
+﻿@model SV22T1020219.Models.Partner.Customer
+@using Microsoft.AspNetCore.Http
+@using Newtonsoft.Json
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    
+    var cartJson = Context.Session.GetString("ShoppingCart");
+    var cart = !string.IsNullOrEmpty(cartJson)
+        ? JsonConvert.DeserializeObject<List<SV22T1020219.Shop.Models.CartItem>>(cartJson)
+        : new List<SV22T1020219.Shop.Models.CartItem>();
+        
+    decimal total = cart.Sum(i => i.Quantity * i.SalePrice);
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h3 class="fw-bold text-dark"><i class="bi bi-wallet2 text-primary me-2"></i>Thanh toán an toàn</h3>
+        <p class="text-muted">Vui lòng kiểm tra lại thông tin giao hàng trước khi xác nhận.</p>
+    </div>
+
+    <form action="~/Order/PlaceOrder" method="post">
+        <div class="row g-4">
+            
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-4 text-dark">1. Địa chỉ giao hàng</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Người đặt hàng</label>
+                        <input type="text" class="form-control rounded-pill px-3 bg-light border-0" value="@Model?.CustomerName" readonly>
+                        <small class="text-muted ps-2" style="font-size: 0.75rem;">Thông tin tài khoản mua hàng</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Người nhận hàng (Tên giao dịch) <span class="text-danger">*</span></label>
+                        <input type="text" name="deliveryName" class="form-control rounded-pill px-3 border"
+                               value="@(string.IsNullOrWhiteSpace(Model?.ContactName) ? Model?.CustomerName : Model?.ContactName)" required>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input type="tel" name="deliveryPhone" class="form-control rounded-pill px-3 border" value="@Model?.Phone" required placeholder="Nhập số điện thoại...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                            <select name="deliveryProvince" class="form-select rounded-pill px-3 border" required>
+                                <option value="">-- Chọn Tỉnh/Thành --</option>
+                                @{
+                                    var provinces = ViewBag.Provinces as IEnumerable<SV22T1020219.Models.DataDictionary.Province>;
+                                    if (provinces != null)
+                                    {
+                                        foreach (var p in provinces)
+                                        {
+                                            if (Model?.Province == p.ProvinceName)
+                                            {
+                                                <option value="@p.ProvinceName" selected>@p.ProvinceName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                   
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Địa chỉ nhận hàng chi tiết <span class="text-danger">*</span></label>
+                        <input type="text" name="deliveryAddress" class="form-control rounded-pill px-3 border" value="@Model?.Address" placeholder="Số nhà, tên đường, phường/xã..." required>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3 text-dark">2. Phương thức thanh toán</h5>
+                    <div class="form-check p-3 border rounded-4 bg-light mb-2">
+                        <input class="form-check-input ms-1" type="radio" name="paymentMethod" id="cod" checked>
+                        <label class="form-check-label ms-2 fw-bold" for="cod">
+                            Thanh toán khi nhận hàng (COD)
+                        </label>
+                    </div>
+                    <div class="form-check p-3 border rounded-4 opacity-50">
+                        <input class="form-check-input ms-1" type="radio" name="paymentMethod" id="bank" disabled>
+                        <label class="form-check-label ms-2" for="bank">
+                            Chuyển khoản ngân hàng (Sắp ra mắt)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                    <h5 class="fw-bold mb-4 text-dark">Tóm tắt đơn hàng (@cart.Count sản phẩm)</h5>
+                    
+                    <div class="overflow-auto mb-4 pe-2" style="max-height: 350px;">
+                        @foreach (var item in cart)
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="@(string.IsNullOrEmpty(item.Photo) ? "https://via.placeholder.com/60" : $"/images/products/{item.Photo}")"
+                                     class="rounded-3 me-3 shadow-sm" width="60" height="60" style="object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 small fw-bold text-dark">@item.ProductName</h6>
+                                    <span class="text-muted small">Số lượng: @item.Quantity</span>
+                                </div>
+                                <span class="fw-bold small text-danger">@((item.Quantity * item.SalePrice).ToString("N0"))₫</span>
+                            </div>
+                        }
+                    </div>
+
+                    <hr class="my-3 border-secondary">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tổng tiền hàng:</span>
+                        <span class="fw-bold">@total.ToString("N0")₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold text-dark">Cần thanh toán:</span>
+                        <span class="fs-4 fw-bold text-danger">@total.ToString("N0")₫</span>
+                    </div>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger py-2 small rounded-pill text-center mb-3 border-0 shadow-sm">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm" style="background-color: var(--shop-primary); border: none;">
+                        XÁC NHẬN ĐẶT HÀNG
+                    </button>
+                    
+                    <div class="text-center mt-3 text-muted" style="font-size: 0.8rem;">
+                        Bằng cách đặt hàng, bạn đồng ý với các <a href="#" class="text-primary text-decoration-none">Điều khoản sử dụng</a> của Tech Shop.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>

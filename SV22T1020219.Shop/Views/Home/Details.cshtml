@@ -1,0 +1,91 @@
+﻿@model SV22T1020219.Models.Catalog.Product
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    string adminImageBaseUrl = "http://localhost:5147/images/products/";
+}
+<div class="container mt-5 mb-5">
+    <div class="row bg-white rounded-4 shadow-sm p-4">
+        <div class="col-md-5 text-center mb-4 mb-md-0 d-flex align-items-center justify-content-center">
+            <img src="@(string.IsNullOrEmpty(Model.Photo) ? "https://via.placeholder.com/400x400/f1f2f6/6f42c1?text=No+Image" : $"{adminImageBaseUrl}{Model.Photo}")"
+                 class="img-fluid rounded-4 shadow" alt="@Model.ProductName" style="max-height: 450px; object-fit: cover;">
+        </div>
+
+        <div class="col-md-7 px-md-5 d-flex flex-column justify-content-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a href="~/" class="text-decoration-none" style="color: var(--shop-primary);">Trang chủ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Chi tiết sản phẩm</li>
+                </ol>
+            </nav>
+
+            <h2 class="fw-bold mb-3 text-dark">@Model.ProductName</h2>
+            
+            <div class="mb-4">
+                <span class="fs-2 fw-bolder text-danger">@Model.Price.ToString("N0") ₫</span>
+            </div>
+
+            <div class="mb-4 text-muted product-description">
+                @if (!string.IsNullOrEmpty(Model.ProductDescription))
+                {
+                    @Html.Raw(Model.ProductDescription)
+                }
+                else
+                {
+                    <p>Thông tin chi tiết về sản phẩm đang được cập nhật. Cảm ơn bạn đã quan tâm đến sản phẩm của chúng tôi!</p>
+                }
+            </div>
+
+            <hr class="mb-4">
+
+            <div class="d-flex gap-3">
+                <button type="button" onclick="addToCart(@Model.ProductID)" class="btn btn-gradient rounded-pill fw-bold px-5 py-3 shadow-sm flex-grow-1" style="background-color: var(--shop-primary); color: white; font-size: 1.1rem; border:none;">
+                    Mua sắm ngay
+                </button>
+                
+                <a href="~/" class="btn btn-outline-secondary rounded-pill fw-bold px-4 py-3 d-flex align-items-center text-decoration-none">
+                    Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-body text-center p-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/1904/1904110.png" style="width: 80px;" class="mb-3" alt="Success">
+                <h5 class="fw-bold text-success mb-4">Thêm vào giỏ hàng thành công!</h5>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">← Mua tiếp</button>
+                    <a href="~/Cart" class="btn btn-gradient rounded-pill px-4 fw-bold shadow-sm" style="background-color: var(--shop-primary); color: white; border:none; text-decoration:none;">Xem giỏ hàng →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addToCart(productId) {
+            fetch(`/Cart/AddToCartApi/${productId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if(data.success) {
+                        // 1. Hiển thị Modal thông báo
+                        var myModal = new bootstrap.Modal(document.getElementById('cartModal'));
+                        myModal.show();
+
+                        // 2. Cập nhật số lượng trên Badge của Header ngay lập tức
+                        let badge = document.getElementById('cart-badge');
+                        if (badge) {
+                            let currentCount = parseInt(badge.innerText) || 0;
+                            badge.innerText = currentCount + 1;
+                            badge.classList.remove('d-none');
+                        }
+                    }
+                })
+                .catch(error => console.error('Lỗi kết nối giỏ hàng:', error));
+        }
+    </script>
+}

@@ -1,0 +1,77 @@
+﻿@using SV22T1020219.Models.Sales
+@model IEnumerable<SV22T1020219.Models.Sales.OrderViewInfo>
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Lịch sử đơn hàng của bạn</h3>
+        <a href="~/" class="btn btn-outline-primary rounded-pill px-4 small fw-bold">Tiếp tục mua sắm</a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="bg-light text-muted small">
+                        <tr>
+                            <th class="ps-4 py-3">Mã ĐH</th>
+                            <th class="py-3">Ngày đặt</th>
+                            <th class="py-3">Thông tin nhận hàng</th>
+                            <th class="py-3 text-end">Tổng tiền</th>
+                            <th class="py-3 text-center">Trạng thái</th>
+                            <th class="py-3 text-center pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">#@item.OrderID</td>
+                                <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 300px; font-size: 0.9rem;" title="@item.DeliveryAddress">
+                                        @item.DeliveryAddress
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold text-danger">@item.TotalMoney.ToString("N0")₫</td>
+                                <td class="text-center">
+                                    @{
+                                        // Đồng bộ chuẩn màu sắc với hệ thống Admin
+                                        string badgeClass = item.Status switch
+                                        {
+                                            OrderStatusEnum.New => "bg-warning text-dark",    // Vàng
+                                            OrderStatusEnum.Accepted => "bg-primary text-white", // Xanh dương đậm
+                                            OrderStatusEnum.Shipping => "bg-info text-dark",     // Xanh lơ (cyan)
+                                            OrderStatusEnum.Completed => "bg-success text-white",// Xanh lá
+                                            _ => "bg-danger text-white"                          // Đỏ (Cho các trạng thái Hủy/Từ chối)
+                                        };
+                                    }
+                                    <span class="badge @badgeClass px-3 py-2 rounded-pill shadow-sm">
+                                        @item.Status.GetDescription()
+                                    </span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a href="~/Order/Detail/@item.OrderID" class="btn btn-sm btn-light border rounded-pill px-3 hover-lift fw-bold text-primary">
+                                        Chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-receipt text-muted opacity-50 display-1 mb-3"></i>
+            <h5 class="text-muted fw-bold">Bạn chưa có đơn hàng nào</h5>
+            <p class="text-muted mb-4">Hãy nhanh tay chọn cho mình những sản phẩm công nghệ tuyệt vời nhé!</p>
+            <a href="~/" class="btn btn-primary rounded-pill px-5 py-2 fw-bold shadow-sm" style="background-color: var(--shop-primary); border: none;">Mua sắm ngay</a>
+        </div>
+    }
+</div>

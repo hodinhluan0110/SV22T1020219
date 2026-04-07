@@ -1,6 +1,4 @@
-﻿
-@model OrderDetailViewInfo
-@{
+﻿@{
     Layout = null;
 }
 <div class="modal-header text-bg-danger">
@@ -12,13 +10,16 @@
 
 <div class="modal-body">
     <div class="alert alert-danger d-flex align-items-center">
-        
-        Bạn có muốn xóa mặt hàng <b>@Model.ProductName</b>này ra khỏi đơn hàng không?
+        <i class="bi bi-info-circle me-2"></i>
+        Bạn có muốn xóa mặt hàng này ra khỏi giỏ hàng không?
     </div>
 </div>
 
 <div class="modal-footer">
-    <i class="bi bi-check"></i> Chấp nhận
+    <button type="button" data-bs-dismiss="modal"
+        class="btn btn-primary" onclick="deleteCartItem(@ViewBag.ProductID)">
+        <i class="bi bi-check"></i> Chấp nhận
+    </button>
     <button type="button"
             class="btn btn-secondary"
             data-bs-dismiss="modal">

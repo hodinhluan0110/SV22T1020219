@@ -91,7 +91,7 @@ namespace SV22T1020219.Admin.Controllers
             var model = await HRDataService.GetEmployeeAsync(id);
             if (model == null)
                 return RedirectToAction("Index");
-
+            ViewBag.AllowDelete = !(await HRDataService.IsUsedEmployeeAsync(id));
             return View(model);
         }
 

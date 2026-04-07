@@ -39,5 +39,6 @@
         public bool IsWorking { get; set; }
         public string RoleNames { get; set; } = "";
 
+
     }
 }

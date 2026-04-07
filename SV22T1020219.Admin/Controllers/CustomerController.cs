@@ -8,7 +8,7 @@ using SV22T1020219.Models.Partner;
 
 namespace SV22T1020219.Admin.Controllers
 {
-    [Authorize(Roles = "sale,admin")]
+    [Authorize(Roles = "customer,admin")]
     public class CustomerController : Controller
     {
         private const string CUSTOMER_SEARCH = "CustomerSearchInput";
@@ -112,52 +112,57 @@ namespace SV22T1020219.Admin.Controllers
 
         // ======================== XỬ LÝ ĐỔI MẬT KHẨU ========================
 
+        /// <summary>
+        /// Xử lý cập nhật mật khẩu khách hàng (POST)
+        /// </summary>
         [HttpGet]
         public async Task<IActionResult> ChangePassword(int id)
         {
+            // Lấy thông tin khách hàng để hiển thị (ví dụ: tên, email, id)
             var model = await PartnerDataService.GetCustomerAsync(id);
             if (model == null)
                 return RedirectToAction("Index");
 
             return View(model);
         }
-
         [HttpPost]
         public async Task<IActionResult> ChangePassword(int customerId, string newPassword, string confirmPassword)
         {
-            var model = await PartnerDataService.GetCustomerAsync(customerId);
-            if (model == null) return RedirectToAction("Index");
-
             // 1. Kiểm tra tính hợp lệ
-            if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6)
-            {
-                ModelState.AddModelError("Error", "Mật khẩu mới phải có ít nhất 6 ký tự.");
-                return View(model);
-            }
-
+            if (string.IsNullOrWhiteSpace(newPassword))
+                ModelState.AddModelError("newPassword", "Vui lòng nhập mật khẩu mới");
             if (newPassword != confirmPassword)
+                ModelState.AddModelError("confirmPassword", "Mật khẩu xác nhận không trùng khớp");
+
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("Error", "Xác nhận mật khẩu không khớp.");
+                // Nếu có lỗi, load lại thông tin khách hàng và trả về View hiển thị lỗi
+                var model = await PartnerDataService.GetCustomerAsync(customerId);
                 return View(model);
             }
 
-            // 2. Sử dụng Repository và CryptHelper (Giống hệ thống Shop) để xử lý
-            string connectionString = Configuration.ConnectionString;
-            var accountRepo = new SV22T1020219.DataLayers.SQLServer.CustomerAccountRepository(connectionString);
-
-            // Mã hóa MD5
-            string hashedPassword = CryptHelper.HashMD5(newPassword);
-
-            // Cập nhật xuống CSDL
-            bool result = await accountRepo.ChangePasswordAsync(model.Email, hashedPassword);
-
-            if (result)
+            try
             {
+                // 2. Lấy thông tin khách hàng hiện tại từ CSDL
+                var customer = await PartnerDataService.GetCustomerAsync(customerId);
+                if (customer == null)
+                    return RedirectToAction("Index");
+
+                // 3. Mã hóa mật khẩu mới bằng CryptHelper
+                string hashedPassword = CryptHelper.HashMD5(newPassword);
+
+                // 4. Cập nhật khách hàng với mật khẩu đã mã hóa thông qua SecurityDataService
+                await SecurityDataService.ResetCustomerPasswordAsync(customer.Email, hashedPassword);
+
+                TempData["Message"] = "Đổi mật khẩu khách hàng thành công!";
                 return RedirectToAction("Index");
             }
-
-            ModelState.AddModelError("Error", "Lỗi hệ thống, không thể đổi mật khẩu lúc này.");
-            return View(model);
+            catch (Exception)
+            {
+                ModelState.AddModelError("Error", "Hệ thống đang bận, Vui lòng thử lại sau");
+                var model = await PartnerDataService.GetCustomerAsync(customerId);
+                return View(model);
+            }
         }
     }
 }

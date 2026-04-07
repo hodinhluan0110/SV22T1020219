@@ -1,23 +1,37 @@
-﻿@{
+﻿@model int
+@{
     Layout = null;
 }
-<form action="~/Order/Reject/@ViewBag.OrderID" method="post">
+
+<form action="~/Order/Reject/@Model" method="post">
     <div class="modal-header text-bg-danger">
-        <strong class="modal-title">Xác nhận từ chối đơn hàng</strong>
+        <strong class="modal-title">
+            Xác nhận từ chối đơn hàng
+        </strong>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
     </div>
 
     <div class="modal-body">
-        <div class="alert alert-danger d-flex align-items-center mb-0">
-            <i class="bi bi-info-circle me-2"></i>
-            Bạn có thực sự muốn từ chối đơn hàng này hay không?
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Bạn có thực sự muốn từ chối đơn hàng <strong>#@Model</strong> này không?
+        </div>
+
+        <div class="mt-3">
+            <label class="form-label">Lý do từ chối (Ghi chú):</label>
+            <textarea class="form-control" name="reason" rows="3"
+                      placeholder="Vui lòng nhập lý do từ chối..." required></textarea>
         </div>
     </div>
 
     <div class="modal-footer">
-        <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check"></i> Xác nhận từ chối
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle"></i> Từ chối đơn hàng
         </button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Đóng
+        </button>
     </div>
 </form>

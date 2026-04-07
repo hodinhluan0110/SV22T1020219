@@ -6,13 +6,15 @@ namespace SV22T1020219.BusinessLayers
 {
     public static class SecurityDataService
     {
-        // Thêm "= null!;" để báo với trình biên dịch rằng biến này chắc chắn sẽ được cấp phát sau
+        // 1. KHAI BÁO BIẾN CHO CẢ 2 BÊN
         private static UserAccountRepository employeeAccountDB = null!;
+        private static CustomerAccountRepository customerAccountDB = null!; // Dòng mới thêm
 
         public static void Init(string connectionString)
         {
-            // Khởi tạo bằng Repository
+            // 2. KHỞI TẠO CHO CẢ 2 BÊN
             employeeAccountDB = new UserAccountRepository(connectionString);
+            customerAccountDB = new CustomerAccountRepository(connectionString); // Dòng mới thêm
         }
 
         public static async Task<UserAccount?> EmployeeAuthorizeAsync(string userName, string password)
@@ -23,20 +25,29 @@ namespace SV22T1020219.BusinessLayers
             });
         }
 
-        /// <summary>
-        /// Đổi mật khẩu tài khoản
-        /// </summary>
         public static bool ChangePassword(string userName, string oldPassword, string newPassword)
         {
             return employeeAccountDB.ChangePassword(userName, oldPassword, newPassword);
         }
 
-        /// <summary>
-        /// Admin đặt lại mật khẩu cho nhân viên
-        /// </summary>
         public static bool ResetPassword(string employeeId, string newPassword)
         {
             return employeeAccountDB.ResetPassword(employeeId, newPassword);
+        }
+
+
+        public static async Task<UserAccount?> CustomerAuthorizeAsync(string userName, string password)
+        {
+            return await customerAccountDB.AuthorizeAsync(userName, password);
+        }
+
+        /// <summary>
+        /// Admin đặt lại mật khẩu cho khách hàng
+        /// Hàm này chính là hàm mà CustomerController đang gào thét đòi tìm!
+        /// </summary>
+        public static async Task<bool> ResetCustomerPasswordAsync(string email, string newPassword)
+        {
+            return await customerAccountDB.ChangePasswordAsync(email, newPassword);
         }
     }
 }

@@ -35,7 +35,11 @@ namespace SV22T1020219.DataLayers.SQLServer
         public async Task<bool> DeleteAsync(int productID)
         {
             using var connection = GetConnection();
-            string sql = "DELETE FROM Products WHERE ProductID = @ProductID";
+            string sql = @"
+        DELETE FROM ProductPhotos WHERE ProductID = @ProductID;
+        DELETE FROM ProductAttributes WHERE ProductID = @ProductID;
+        DELETE FROM Products WHERE ProductID = @ProductID;
+    ";
             int rowsAffected = await connection.ExecuteAsync(sql, new { ProductID = productID });
             return rowsAffected > 0;
         }

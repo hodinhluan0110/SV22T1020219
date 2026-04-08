@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SV22T1020219.BusinessLayers;
-using SV22T1020219.DataLayers.SQLServer;
 using SV22T1020219.Models.Common;
 using SV22T1020219.Models.Sales;
-using SV22T1020219.Shop.Models;
+using SV22T1020219.Shop.AppCodes; // Bổ sung namespace chứa ShoppingCartHelper
 using System.Security.Claims;
 
 namespace SV22T1020219.Shop.Controllers
@@ -12,26 +11,25 @@ namespace SV22T1020219.Shop.Controllers
     [Authorize]
     public class OrderController : Controller
     {
-        private const string SHOPPING_CART = "ShoppingCart";
-        private readonly string connectionString = Configuration.ConnectionString;
-
         private async Task<SV22T1020219.Models.Partner.Customer?> GetCurrentCustomerAsync()
         {
             string email = User.Identity?.Name ?? "";
-            var customerRepo = new CustomerRepository(connectionString);
-            var customerPaged = await customerRepo.ListAsync(new PaginationSearchInput { Page = 1, PageSize = 0, SearchValue = "" });
+
+            // Lấy thông tin khách hàng qua BLL
+            var customerPaged = await PartnerDataService.ListCustomersAsync(new PaginationSearchInput { Page = 1, PageSize = 0, SearchValue = "" });
             return customerPaged?.DataItems?.FirstOrDefault(c => c.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
         }
 
         [HttpGet]
         public async Task<IActionResult> Checkout()
         {
-            var cart = HttpContext.Session.Get<List<CartItem>>(SHOPPING_CART);
-            if (cart == null || !cart.Any()) return RedirectToAction("Index", "Cart");
+            // ĐỔI: Đọc trực tiếp từ Session giống CartController
+            var cart = HttpContext.Session.Get<List<SV22T1020219.Shop.Models.CartItem>>("ShoppingCart");
+            if (cart == null || !cart.Any())
+                return RedirectToAction("Index", "Cart");
 
             var customer = await GetCurrentCustomerAsync();
-            var provinceRepo = new ProvinceRepository(connectionString);
-            ViewBag.Provinces = await provinceRepo.ListAsync();
+            ViewBag.Provinces = await DictionaryDataService.ListProvincesAsync();
 
             return View(customer);
         }
@@ -39,8 +37,10 @@ namespace SV22T1020219.Shop.Controllers
         [HttpPost]
         public async Task<IActionResult> PlaceOrder(string deliveryName, string deliveryPhone, string deliveryProvince, string deliveryAddress)
         {
-            var cart = HttpContext.Session.Get<List<CartItem>>(SHOPPING_CART);
-            if (cart == null || !cart.Any()) return RedirectToAction("Index", "Home");
+            // ĐỔI: Đọc trực tiếp từ Session
+            var cart = HttpContext.Session.Get<List<SV22T1020219.Shop.Models.CartItem>>("ShoppingCart");
+            if (cart == null || !cart.Any())
+                return RedirectToAction("Index", "Home");
 
             if (string.IsNullOrWhiteSpace(deliveryProvince) || string.IsNullOrWhiteSpace(deliveryAddress) || string.IsNullOrWhiteSpace(deliveryName) || string.IsNullOrWhiteSpace(deliveryPhone))
             {
@@ -58,30 +58,21 @@ namespace SV22T1020219.Shop.Controllers
             if (customer.ContactName != deliveryName.Trim())
             {
                 customer.ContactName = deliveryName.Trim();
-                var customerRepo = new CustomerRepository(connectionString);
-                await customerRepo.UpdateAsync(customer);
+                await PartnerDataService.UpdateCustomerAsync(customer);
             }
 
             string fullDeliveryAddress = $"Người nhận: {deliveryName.Trim()} | SĐT: {deliveryPhone.Trim()} | Đ/C: {deliveryAddress.Trim()}";
 
-            var order = new Order
-            {
-                CustomerID = customer.CustomerID,
-                OrderTime = DateTime.Now,
-                DeliveryProvince = deliveryProvince.Trim(),
-                DeliveryAddress = fullDeliveryAddress,
-                Status = OrderStatusEnum.New
-            };
-
-            var orderRepo = new OrderRepository(connectionString);
             try
             {
-                int orderId = await orderRepo.AddAsync(order);
+                int orderId = await SalesDataService.AddOrderAsync(customer.CustomerID, deliveryProvince.Trim(), fullDeliveryAddress);
+
                 if (orderId > 0)
                 {
+                    // Đã đồng bộ kiểu CartItem, lưu trực tiếp các thuộc tính
                     foreach (var item in cart)
                     {
-                        await orderRepo.AddDetailAsync(new OrderDetail
+                        await SalesDataService.AddDetailAsync(new OrderDetail
                         {
                             OrderID = orderId,
                             ProductID = item.ProductID,
@@ -89,9 +80,13 @@ namespace SV22T1020219.Shop.Controllers
                             SalePrice = item.SalePrice
                         });
                     }
-                    HttpContext.Session.Remove(SHOPPING_CART);
+
+                    // ĐỔI: Xóa giỏ hàng trong Session bằng lệnh Remove
+                    HttpContext.Session.Remove("ShoppingCart");
+
                     string safeUserName = customer.Email.Replace("@", "_").Replace(".", "_");
                     Response.Cookies.Delete($"SavedCart_{safeUserName}");
+
                     return RedirectToAction("Success", new { id = orderId });
                 }
                 else
@@ -118,7 +113,6 @@ namespace SV22T1020219.Shop.Controllers
             var customer = await GetCurrentCustomerAsync();
             if (customer == null) return RedirectToAction("Login", "Account");
 
-            var orderRepo = new OrderRepository(connectionString);
             var searchInput = new OrderSearchInput
             {
                 Page = 1,
@@ -127,9 +121,8 @@ namespace SV22T1020219.Shop.Controllers
                 Status = 0
             };
 
-            var allOrders = await orderRepo.ListAsync(searchInput);
+            var allOrders = await SalesDataService.ListOrdersAsync(searchInput);
 
-            // Xử lý an toàn cho DataItems (Fix lỗi Possible null reference)
             var myOrders = allOrders?.DataItems?
                                    .Where(o => o.CustomerID == customer.CustomerID)
                                    .OrderByDescending(o => o.OrderTime)
@@ -141,15 +134,14 @@ namespace SV22T1020219.Shop.Controllers
         [HttpGet]
         public async Task<IActionResult> Detail(int id)
         {
-            var orderRepo = new OrderRepository(connectionString);
-            var order = await orderRepo.GetAsync(id);
+            var order = await SalesDataService.GetOrderAsync(id);
             if (order == null) return RedirectToAction("History");
 
             var customer = await GetCurrentCustomerAsync();
             if (order.CustomerEmail != customer?.Email)
                 return RedirectToAction("History");
 
-            var details = await orderRepo.ListDetailsAsync(id);
+            var details = await SalesDataService.ListDetailsAsync(id);
             ViewBag.Details = details;
             return View(order);
         }
@@ -157,9 +149,7 @@ namespace SV22T1020219.Shop.Controllers
         [HttpPost]
         public async Task<IActionResult> Cancel(int id)
         {
-            var orderRepo = new OrderRepository(connectionString);
-            var order = await orderRepo.GetAsync(id);
-
+            var order = await SalesDataService.GetOrderAsync(id);
             if (order == null) return RedirectToAction("History");
 
             var customer = await GetCurrentCustomerAsync();
@@ -172,8 +162,7 @@ namespace SV22T1020219.Shop.Controllers
                 return RedirectToAction("Detail", new { id = id });
             }
 
-            // FIX LỖI: Truyền đủ 5 tham số cho hàm UpdateStatusAsync của Library
-            bool result = await orderRepo.UpdateStatusAsync(id, OrderStatusEnum.Cancelled, null, null, null);
+            bool result = await SalesDataService.CancelOrderAsync(id);
 
             if (result)
                 TempData["Message"] = "Đơn hàng của bạn đã được hủy thành công.";

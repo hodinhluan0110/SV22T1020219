@@ -2,8 +2,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SV22T1020219.Admin; // Đảm bảo namespace này chứa WebUserData và WebUserExtensions
+using SV22T1020219.Admin;
 using SV22T1020219.BusinessLayers;
+using SV22T1020219.Models.HR;
 using SV22T1020219.Models.Security;
 using System.Linq;
 using System.Threading.Tasks;
@@ -41,6 +42,11 @@ namespace SV22T1020219.Admin.Controllers
             if (userAccount == null)
             {
                 ModelState.AddModelError("Error", "Tên đăng nhập hoặc mật khẩu không đúng!");
+                return View();
+            }
+            if (userAccount.IsWorking == false)
+            {
+                ModelState.AddModelError("Error", "Tài khoản không khả dụng!");
                 return View();
             }
 
@@ -90,7 +96,11 @@ namespace SV22T1020219.Admin.Controllers
                 ModelState.AddModelError("Error", "Vui lòng nhập đầy đủ thông tin!");
                 return View();
             }
-
+            if (oldPassword == newPassword)
+            {
+                ModelState.AddModelError("Error", "Mật khẩu mới không được trùng với mật khẩu hiện tại!");
+                return View();
+            }
             if (newPassword != confirmPassword)
             {
                 ModelState.AddModelError("Error", "Mật khẩu xác nhận không khớp!");
@@ -111,7 +121,8 @@ namespace SV22T1020219.Admin.Controllers
                 return View();
             }
 
-            return RedirectToAction("Logout");
+            ViewBag.Message = "Đổi mật khẩu thành công!";
+            return View();
         }
 
         public IActionResult AccessDenied()

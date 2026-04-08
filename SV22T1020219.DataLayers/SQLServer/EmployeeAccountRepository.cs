@@ -25,7 +25,7 @@ namespace SV22T1020219.DataLayers.SQLServer
                     Photo,
                     'Employee' AS RoleNames
                 FROM Employees 
-                WHERE Email = @Email AND Password = @Password AND IsWorking = 1";
+                WHERE Email = @Email AND Password = @Password ";
 
             // Ở đây userName chính là Email của nhân viên
             var parameters = new { Email = userName, Password = password };

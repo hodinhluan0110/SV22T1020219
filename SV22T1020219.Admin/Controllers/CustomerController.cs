@@ -110,8 +110,6 @@ namespace SV22T1020219.Admin.Controllers
             return View(model);
         }
 
-        // ======================== XỬ LÝ ĐỔI MẬT KHẨU ========================
-
         /// <summary>
         /// Xử lý cập nhật mật khẩu khách hàng (POST)
         /// </summary>

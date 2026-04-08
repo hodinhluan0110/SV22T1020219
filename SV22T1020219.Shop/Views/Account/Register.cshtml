@@ -16,22 +16,25 @@
                     
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
-                        <input type="text" asp-for="CustomerName" class="form-control rounded-pill px-3 shadow-none border" placeholder="Họ và tên của bạn" required>
+                        <input type="text" asp-for="CustomerName" class="form-control rounded-pill px-3 shadow-none border" placeholder="Họ và tên của bạn" 
+                               required oninvalid="this.setCustomValidity('Vui lòng nhập họ và tên của bạn')" oninput="this.setCustomValidity('')">
                     </div>
 
                     <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
-                                <input type="email" asp-for="Email"
-                                       class="form-control rounded-pill px-3 shadow-none border"
-                                       placeholder="ví dụ: user@domain.com"
-                                       required autocomplete="off"
-                                       pattern="^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.com$"
-                                       title="Email phải có dấu @@ và kết thúc bằng đuôi .com">
-                                </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                            <input type="email" asp-for="Email"
+                                   class="form-control rounded-pill px-3 shadow-none border"
+                                   placeholder="ví dụ: user@domain.com"
+                                   required autocomplete="off"
+                                   pattern="^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.com$"
+                                   oninvalid="this.setCustomValidity('Vui lòng nhập Email hợp lệ (có dấu @@ và đuôi .com)')" oninput="this.setCustomValidity('')">
+                        </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small">Số điện thoại</label>
-                            <input type="tel" asp-for="Phone" class="form-control rounded-pill px-3 shadow-none border" placeholder="Số điện thoại của bạn" pattern="^(0|\+84)[3|5|7|8|9][0-9]{8}$" title="Vui lòng nhập đúng số điện thoại hợp lệ">
+                            <input type="tel" asp-for="Phone" class="form-control rounded-pill px-3 shadow-none border" 
+                                   placeholder="Số điện thoại của bạn" pattern="^(0|\+84)[3|5|7|8|9][0-9]{8}$" 
+                                   title="Vui lòng nhập đúng số điện thoại hợp lệ">
                         </div>
                     </div>
 
@@ -42,7 +45,8 @@
 
                     <div class="mb-4">
                         <label class="form-label fw-bold small">Tỉnh / Thành phố <span class="text-danger">*</span></label>
-                        <select asp-for="Province" class="form-select rounded-pill px-3 shadow-none border" required>
+                        <select asp-for="Province" class="form-select rounded-pill px-3 shadow-none border" 
+                                required oninvalid="this.setCustomValidity('Vui lòng chọn Tỉnh/Thành phố')" oninput="this.setCustomValidity('')">
                             <option value="">-- Chọn Tỉnh/Thành --</option>
                             @{
                                 var provinces = ViewBag.Provinces as IEnumerable<SV22T1020219.Models.DataDictionary.Province>;
@@ -60,11 +64,13 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-bold small">Mật khẩu <span class="text-danger">*</span></label>
-                            <input type="password" name="password" class="form-control rounded-pill px-3 shadow-none border" required minlength="6" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password">
+                            <input type="password" name="password" class="form-control rounded-pill px-3 shadow-none border" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"
+                                   required minlength="6" oninvalid="this.setCustomValidity('Vui lòng nhập mật khẩu (tối thiểu 6 ký tự)')" oninput="this.setCustomValidity('')">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small">Xác nhận mật khẩu <span class="text-danger">*</span></label>
-                            <input type="password" name="confirmPassword" class="form-control rounded-pill px-3 shadow-none border" required minlength="6" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+                            <input type="password" name="confirmPassword" class="form-control rounded-pill px-3 shadow-none border" placeholder="Nhập lại mật khẩu" autocomplete="new-password"
+                                   required minlength="6" oninvalid="this.setCustomValidity('Vui lòng xác nhận lại mật khẩu')" oninput="this.setCustomValidity('')">
                         </div>
                     </div>
 

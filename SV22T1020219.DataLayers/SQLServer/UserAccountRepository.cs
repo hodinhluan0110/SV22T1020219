@@ -23,7 +23,7 @@ namespace SV22T1020219.DataLayers.SQLServer
             {
                 connection.Open(); // Mở kết nối
                 var command = connection.CreateCommand();
-                command.CommandText = @"SELECT EmployeeID, Email, FullName, Photo, RoleNames 
+                command.CommandText = @"SELECT EmployeeID, Email, FullName, Photo, RoleNames, IsWorking 
                                         FROM Employees 
                                         WHERE Email = @Email AND Password = @Password";
                 command.CommandType = CommandType.Text;
@@ -40,7 +40,9 @@ namespace SV22T1020219.DataLayers.SQLServer
                             UserName = reader["Email"].ToString() ?? "",
                             DisplayName = reader["FullName"].ToString() ?? "",
                             Photo = reader["Photo"].ToString() ?? "nophoto.png",
-                            RoleNames = reader["RoleNames"].ToString() ?? ""
+                            RoleNames = reader["RoleNames"].ToString() ?? "",
+                            IsWorking = Convert.ToBoolean(reader["IsWorking"])
+
                         };
                     }
                 }
